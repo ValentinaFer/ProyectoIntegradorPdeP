@@ -34,7 +34,7 @@ export function validateDescription(description:string): ValidationResult{
  * Validates a date in string format.
  * 
  * @param date - The date to validate, following the YYYY-MM-DD format, year must be greater than 1900.
- * @returns {boolean} True if the date is valid, false otherwise.
+ * @returns Boolean - True if the date is valid, false otherwise.
  */
 export function isValidDateString(date:string): boolean{
     const parts = date.split("-");
@@ -48,17 +48,29 @@ export function isValidDateString(date:string): boolean{
 
     if (Number.isNaN(yearNum) || Number.isNaN(monthNum) || Number.isNaN(dayNum)) return false;
 
-    if (yearNum < 1900 || dayNum <= 0 || monthNum <= 0 || monthNum > 12){
+    if (!isValidYear(yearNum) || !isValidMonth(monthNum)){
         return false;
     }
 
+    return isValidDay(yearNum, monthNum, dayNum);
+}
+
+export function isValidYear(year:number):boolean{
+    return year > 1900;
+}
+
+export function isValidMonth(month:number):boolean{
+    return month >= 1 && month <= 12;
+}
+
+export function isValidDay(year:number, month:number, day:number){
     const months = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
     
-    if (yearNum % 400 === 0 || (yearNum % 100 !== 0 && yearNum % 4 === 0)){
+    if (year % 400 === 0 || (year % 100 !== 0 && year % 4 === 0)){
         months[1] = 29;
     }
 
-    return dayNum <= months[monthNum-1]!;
+    return day > 0 && day <= months[month-1]!;
 }
 
 /**
@@ -73,7 +85,7 @@ export function isValidDate(date:Date): boolean{
  * validates a status, based on whether it's a valid value included in {@link TaskStatus}.
  * 
  * @param status - the status to validate.
- * @return {boolean} True if the status is part of the valid values, false otherwise.
+ * @return Boolean - True if the status is part of the valid values, false otherwise.
  */
 export function isValidStatus(status:TaskStatus):boolean{
     const validValues = Object.values(TaskStatus);
@@ -84,7 +96,7 @@ export function isValidStatus(status:TaskStatus):boolean{
  * validates a status, based on whether it's a valid value included in {@link TaskDifficulty}.
  * 
  * @param difficulty - the difficulty to validate.
- * @return {boolean} True if the difficulty is part of the valid values, false otherwise.
+ * @return Boolean - True if the difficulty is part of the valid values, false otherwise.
  */
 export function isValidDifficulty(difficulty:TaskDifficulty):boolean{
     const validValues = Object.values(TaskDifficulty);
@@ -93,8 +105,11 @@ export function isValidDifficulty(difficulty:TaskDifficulty):boolean{
 
 /**
  * Validates the structure of an ID, UUID-based.
+ * 
  * Uses a regular expression valid for UUID Version 4.
- * @returns True if the id has a valid format, false otherwise.
+ * 
+ * @param id - The String of the ID to validate.
+ * @returns Boolean - True if the id has a valid format, false otherwise.
  */
 export function isValidUUID(id:string):boolean{
     const uuidV4Pattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;

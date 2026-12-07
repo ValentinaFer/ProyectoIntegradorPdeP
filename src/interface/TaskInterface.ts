@@ -1,0 +1,308 @@
+import PromptSync from "prompt-sync";
+import type { Task, TaskDisplayData, TaskDraft } from "../model/Task.js";
+import { getStatusString, TaskStatus } from "../constants/TaskStatus.js";
+import { getDifficultyString, TaskDifficulty } from "../constants/TaskDifficulty.js";
+import { isValidDay, isValidDifficulty, isValidMonth, isValidStatus, isValidYear, validateDescription, validateTitle } from "../validations/TaskValidation.js";
+import { ValidationResult } from "../constants/ValidationResult.js";
+const prompt = PromptSync({ sigint: true });
+
+/**
+ * Shows the main menu options and returns the user's input. Does not validate input.
+ * 
+ * Options in the menu:
+ * 
+ * 0. Salir 
+ * 1. Crear una nueva Tarea;
+ * 2. Editar una Tarea;
+ * 3. Eliminar una Tarea;
+ * 4. Listar las Tareas;
+ */
+export function showMainMenu() {
+    console.log("===[SISTEMA DE GESTION DE TAREAS]===");
+    console.log("      ===[MENU PRINCIPAL]===");
+    console.log("[1]. Crear una nueva Tarea;");
+    console.log("[2]. Editar una Tarea;");
+    console.log("[3]. Eliminar una Tarea;");
+    console.log("[4]. Listar las Tarea;");
+    console.log("[0]. Salir");
+    return prompt(">");
+}
+
+/**
+ * Asks the user if they are sure they want to continue with the action specified.
+ * 
+ * The message shown to the user will look like: "Esta seguro que desea continuar con: {action}?".
+ * @param action - The string message to specify the action to ask confirmation about.
+ * @return boolean - True if the user confirms they are sure, false otherwise. 
+ */
+export function confirmAction(action: string): boolean {
+    let ans: string;
+    while (true) {
+        console.log(`Esta seguro que desea continuar con: ${action}?`);
+        ans = prompt("S/N").trim().toLowerCase();
+        if (ans === "s" || ans === "si") {
+            return true;
+        } else if (ans === "n" || ans === "no") {
+            return false;
+        } else {
+            showMessage("[UY!]. Debe ingresar una opcion valida.", "warning");
+        }
+    }
+}
+
+/**
+ * Shows the message received in a specific color depending on the kind of message.
+ * @param msg - The string message to log out.
+ * @param type - The string specifying the type of message, which will change the color of it(Green for "success" | Red for "error" | Yellow for "warning" | Cyan for "info" and default value).
+ */
+export function showMessage(msg: string, type?: "success" | "error" | "warning" | "info"): void {
+    let color: string;
+    switch (type) {
+        case "success":
+            color = "\x1b[32m";
+            break;
+        case "error":
+            color = "\x1b[31m";
+            break;
+        case "warning":
+            color = "\x1b[33m";
+            break;
+        default:
+            color = "\x1b[36m"
+    }
+    console.log(`${color}${msg}\x1b[0m`);
+}
+
+/**
+ * Shows the user the possible fields to modify of a tasks and returns the user's input. Does not validate input.
+ * 
+ * Options in the menu:
+ * 
+ * 1. Titulo;
+ * 2. Descripcion;
+ * 3. Estado;
+ * 4. Dificultad;
+ * 5. Fecha de vencimiento;
+ * G. GUARDAR;
+ * C. CANCELAR.
+ * 
+ * @returns string - User's input.
+ */
+export function askFieldToModify(): string {
+    console.log("===[MENU EDICION DE TAREA]===");
+    console.log("[1]. titulo;");
+    console.log("[2]. Descripcion;");
+    console.log("[3]. Estado;");
+    console.log("[4]. Dificultad;");
+    console.log("[5]. Fecha de vencimiento;");
+    console.log("[G]. GUARDAR;");
+    console.log("[C]. CANCELAR.");
+    return prompt("Ingrese una opcion>");
+}
+
+/**
+ * Displays the Task's data, if a field is missing it will simply say "Sin ...".
+ */
+export function showTask(task: TaskDisplayData) {
+    console.log("--[TAREA]--");
+    console.log(`ID: ${task.id ? task.id : "Sin ID"};`);
+    console.log(`Titulo: ${task.title ? task.title : "Sin Titulo"};`);
+    console.log(`Descripcion: ${task.description ? task.description : "Sin Descripcion"};`);
+    console.log(`Estado: ${getStatusString(task.status)};`);
+    console.log(`Dificil: ${getDifficultyString(task.difficulty)};`);
+    console.log(`Fecha de Vencimiento: ${task.dueDate ? task.dueDate : "Sin fecha de Vencimiento"};`);
+
+    console.log(`Fecha de Creacion: ${task.creationDate ? task.dueDate : "Sin fecha de Creacion"};`);
+
+    console.log(`Fecha de Ultima edicion: ${task.lastEditedDate ? task.lastEditedDate : "Sin fecha de Ultima edicion"};`);
+}
+
+/**
+ * Asks the user for the new title and validates it before returning it. Based on the corresponding {@link TaskValidation} methods.
+ * @returns the String with the new title, already validated.
+ */
+export function askTitle(): string {
+    let title, titleState;
+    while (true) {
+        title = prompt("Ingrese el nuevo titulo de la tarea: >");
+        titleState = validateTitle(title);
+        if (titleState === ValidationResult.TOO_LONG) {
+            showMessage("[UY!] El titulo no puede superar los 100 caracteres de maximo.", "warning");
+        } else if (titleState === ValidationResult.EMPTY) {
+            showMessage("[UY!] El titulo no puede estar vacio.", "warning");
+        } else {
+            return title;
+        }
+    }
+}
+
+/**
+ * Asks the user for the new description and validates it before returning it. Based on the corresponding {@link TaskValidation} methods.
+ * @returns the String with the new description, already validated.
+ */
+export function askDescription():string{
+    let description, descState;
+    while(true){
+        description = prompt("Ingrese la nueva descripcion de la tarea: >");
+        descState = validateDescription(description);
+        if (descState === ValidationResult.TOO_LONG){
+            showMessage("[UY!] La descripcion no puede superar los 500 caracteres de maximo.", "warning");
+        } else {
+            return (description.trim() === "")?"":description;
+        }
+    }
+}
+
+/**
+ * Asks the user for the new status and validates it before returning it. Based on the corresponding {@link TaskStatus} enum.
+ * @returns the Number with the new status selected, already validated.
+ */
+export function askStatus(): TaskStatus{
+    let status, statusNum;
+    while(true){
+        console.log("[1]. Pendiente;");
+        console.log("[2]. En proceso;");
+        console.log("[3]. Finalizada;");
+        console.log("[4]. Cancelada;");
+        status = prompt("Ingrese el nuevo Estado de la tarea: >");
+        statusNum = Number.parseInt(status);
+        if (isValidStatus(statusNum)){
+            return statusNum;
+        } else {
+            showMessage("[UY!] El estado debe ser uno de los disponibles en la lista.", "warning");
+        }
+    }
+}
+
+/**
+ * Asks the user for the new difficulty and validates it before returning it. Based on the corresponding {@link TaskDifficulty} enum.
+ * @returns the Number with the new difficulty selected, already validated.
+ */
+export function askDifficulty(): TaskDifficulty{
+    let dif, difNum;
+    while (true) {
+        console.log("[1]. Facil;");
+        console.log("[2]. Medio;");
+        console.log("[3]. Dificil;");
+        dif = prompt("Ingrese la nueva dificultad de la tarea: >");
+        difNum = Number.parseInt(dif);
+        if (isValidDifficulty(difNum)){
+            return difNum;
+        }   else {
+            showMessage("[UY!] La dificultad debe ser una de las disponibles en la lista.", "warning");
+        } 
+    }
+}
+
+/**
+ * Shows a menu to modify an existing date received or to add a new one, as well as the option to delete one when available. Allows to cancel, which will return the previous date received, if one is available.
+ * @returns the new Date in String format, or null if it was eliminated(or if it was cancelled and the previous value for the date was null)
+ */
+export function askNewDueDate(currectDueDate?:string | null): string | null{
+
+    let option : string = "", newDate: string | null = currectDueDate??null;
+    while (true){
+        console.log("--[Fecha de vencimiento]--");
+        if (newDate){
+            console.log(`Fecha actual: ${newDate}.`);
+            console.log("[1]. Cambiar la fecha;");
+            console.log("[2]. Eliminar la fecha;");
+            
+        } else {
+            console.log(`Sin Fecha.`);
+            console.log("[1]. Agregar una fecha;");
+        }
+        console.log("[g]. GUARDAR;");
+        console.log("[c]. CANCELAR;");
+        option = prompt("Ingrese una opcion: >");
+        switch (option) {
+            case "g":
+                return newDate; //returns the new Date(whether is null or an actual new date)
+            case "c":
+                return currectDueDate??null; //returns the previous dueDate(or null if undefined), no modifications applied.
+            case "1":
+                newDate = getNewDate();
+                break;
+            case "2":
+                if (newDate){
+                    newDate = null;
+                    break;
+                }
+            default:
+                showMessage("[UY!] La dificultad debe ser una de las disponibles en la lista.", "warning");
+                break;
+        }
+    };
+}
+
+/**
+ * Returns the new date entered by the user.
+ * @returns a date in String with the following format: YYYY-MM-DD.
+ */
+function getNewDate():string{
+    const year = getYear();
+    const month = getMonth();
+    const day = getDay(year, month);
+    return `${year}-${month}-${day}`;
+}
+
+/**
+ * Asks the user for a proper day and returns the validated value for it. based from corresponding method from {@link TaskValidation} along with the year and month.
+ * 
+ * @param year - The year to evaluate the month with;
+ * @param month - The month to evaluate the day with;
+ * @returns the validated value for the day in Number format.
+ */
+function getDay(year:number, month:number){
+    let input, day;
+    while(true){
+        input = prompt("Ingrese el dia: >");
+        day = Number.parseInt(input);
+        if (Number.isNaN(day)){
+            showMessage("[UY!] Debe ingresar un dia valido.", "warning");
+        } else if (!isValidDay(year, month, day)){
+            showMessage("[UY!] Debe ingresar un dia valido para el mes seleccionado.", "warning");
+        } else {
+            return day
+        }
+    }
+}
+
+/**
+ * Asks the user for a proper year and returns the validated value for it. based from corresponding method from {@link TaskValidation}.
+ * @returns the validated value for the year in Number format.
+ */
+function getYear():number{
+    let input:string, year:number;
+    while(true){
+        input = prompt("Ingrese el año: >");
+        year = Number.parseInt(input);
+        if (Number.isNaN(year)){
+            showMessage("[UY!] Debe ingresar un año valido.", "warning");
+        } else if (!isValidYear(year)){
+            showMessage("[UY!] Debe ingresar un año valido mayor a 1900.", "warning");
+        } else {
+            return year
+        }
+    }
+}
+
+/**
+ * Asks the user for a proper month and returns the validated value for it. based from corresponding method from {@link TaskValidation}.
+ * @returns the validated value for the month in Number format.
+ */
+function getMonth():number{
+    let input:string, month:number;
+    while(true){
+        input = prompt("Ingrese el mes: >");
+        month = Number.parseInt(input);
+        if (Number.isNaN(month)){
+            showMessage("[UY!] Debe ingresar un mes valido.", "warning");
+        } else if (!isValidMonth(month)){
+            showMessage("[UY!] Debe ingresar un mes valido entre 1 y 12(incluidos).", "warning");
+        } else {
+            return month;
+        }
+    }
+}
+

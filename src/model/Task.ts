@@ -5,6 +5,18 @@ import { InvalidTaskDataError } from "../exceptions/InvalidTaskDataError.js";
 import { MultipleTaskErrors } from "../exceptions/MultipleTaskErrors.js";
 import { isValidDate, isValidDateString, isValidDifficulty, isValidStatus, isValidUUID, validateDescription, validateTitle } from "../validations/TaskValidation.js";
 
+//Common Task data type for displaying methods
+export type TaskDisplayData = {
+    id?:string,
+    title:string,
+    description:string,
+    status:TaskStatus,
+    difficulty:TaskDifficulty,
+    creationDate?:Date,
+    lastEditedDate?:Date | null,
+    dueDate:string | null
+}
+
 //The public represensation of a task
 export type Task = {
     readonly id: string;
@@ -72,20 +84,6 @@ const taskPrototype = {
     },
     get status(): TaskStatus {
         return getTaskData(this).status;
-    },
-    get statusString(): string {
-        switch (getTaskData(this).status) {
-            case TaskStatus.PENDING:
-                return "Pendiente";
-            case TaskStatus.IN_PROGRESS:
-                return "En Progreso";
-            case TaskStatus.DONE:
-                return "Finalizada";
-            case TaskStatus.CANCELLED:
-                return "Cancelada";
-            default:
-                return "Fuera de rango!"
-        }
     },
     get difficulty(): TaskDifficulty {
         return getTaskData(this).difficulty;
@@ -179,9 +177,9 @@ const taskPrototype = {
  */
 export type TaskDraft = {
     title:string,
-    description:string | null,
-    status:TaskStatus | null,
-    difficulty:TaskDifficulty | null,
+    description:string,
+    status:TaskStatus,
+    difficulty:TaskDifficulty,
     dueDate:string | null
 }
 

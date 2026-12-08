@@ -326,7 +326,7 @@ export function askTitleForSearching(): string | null {
  */
 export function showAndSelectTask(tasks: Task[]): Task | null {
     while (true) {
-        tasks.forEach((task, index) => console.log(`[${index + 1}]. ${task.title}, Estado: ${getStatusString(task.status)}, Vencimiento: ${task.dueDate ?? "Sin fecha"}.`)
+        tasks.forEach((task, index) => console.log(`[${index + 1}]. ${task.title}, ${getStatusString(task.status)}, ${getDifficultyString(task.difficulty)}, Vencimiento: ${task.dueDate ?? "Sin fecha"}.`)
         );
         const option = prompt("Ingrese una de las opciones de la lista de tareas(o 0 para volver): >").trim();
         if (option === "0") {
@@ -386,7 +386,7 @@ export function getFilteringCriteria(){
     console.log("--[Opciones de filtrado]--");
     console.log("[1]. Estado de las tareas;");
     console.log("[2]. Dificultad de las tareas;");
-    console.log("[3]. Tareas vencidas;");
+    console.log("[3]. Tareas vencidas(Excluye tareas Finalizadas o Canceladas);");
     console.log("[0]. Volver;");
     return prompt("Seleccione una opcion: >").trim();
 }
@@ -398,7 +398,7 @@ export function getFilteringCriteria(){
  * 
  * 0. Volver
  * 1. Titulo de las tareas(De A a Z);
- * 2. Fecha de Vencimiento de las tareas(Las mas proximas a vencer primero);
+ * 2. Fecha de Vencimiento de las tareas(Tareas vencidas primero, luego a futuro, y con las tareas sin fecha al final)
  * 3. Fecha de Creacion de las tareas(Las mas recientes primero);
  * 4. Dificultad de las tareas(De Facil a Dificil);
  * 5. Estado de las tareas(De Pendiente a Canceladas)
@@ -408,7 +408,7 @@ export function getFilteringCriteria(){
 export function getSortingCriteria(){
     console.log("--[Opciones de ordenado]--");
     console.log("[1]. Titulo de las tareas(De A a Z);");
-    console.log("[2]. Fecha de Vencimiento de las tareas(Las mas proximas a vencer primero);");
+    console.log("[2]. Fecha de Vencimiento de las tareas(Tareas vencidas primero, luego a futuro, y con las tareas sin fecha al final);");
     console.log("[3]. Fecha de Creacion de las tareas(Las mas recientes primero);");
     console.log("[4]. Dificultad de las tareas(De Facil a Dificil);");
     console.log("[5]. Estado de las tareas(De Pendiente a Canceladas);");

@@ -4,7 +4,7 @@ import { ValidationResult } from "../constants/ValidationResult.js";
 import { MultipleTaskErrors } from "../exceptions/MultipleTaskErrors.js";
 import { askDescription, askDifficulty, askFieldToModify, askNewDueDate, askStatus, askTitle, askTitleForSearching, confirmAction, getFilteringCriteria, getListingTasksMenuOption, getSortingCriteria, showAndSelectTask, showMainMenu, showMessage, showTask } from "../interface/TaskInterface.js";
 import type { Task, TaskDraft } from "../model/Task.js";
-import { searchTasksByDifficulty, searchTasksbyOverDue, searchTasksByStatus, searchTasksByTitle, sortTasksByCreationDate, sortTasksByDifficulty, sortTasksByDueDate, sortTasksByStatus, sortTasksByTitle } from "../services/TaskQueries.js";
+import { getPendingOverDueTasks, searchTasksByDifficulty, searchTasksbyOverDue, searchTasksByStatus, searchTasksByTitle, sortTasksByCreationDate, sortTasksByDifficulty, sortTasksByDueDate, sortTasksByStatus, sortTasksByTitle } from "../services/TaskQueries.js";
 import { addNewTask, getAllTasks } from "../services/TaskService.js";
 import { validateTitle } from "../validations/TaskValidation.js";
 
@@ -59,7 +59,7 @@ export function startApp() {
                 }
                 break;
             case "4": //Listar
-
+                openTasksListingMenu();
                 break;
             case "0":
                 if (confirmAction("Salir de el programa.")) return;
@@ -73,7 +73,7 @@ export function startApp() {
 
 function openTasksListingMenu() {
     while (true) {
-        const tasks = getAllTasks();
+        let tasks = getAllTasks();
         const option = getListingTasksMenuOption();
         switch (option) {
             case "1": //All
@@ -90,34 +90,41 @@ function openTasksListingMenu() {
                 if (tasks.length === 0) {
                     showMessage("[!]. No hay tareas aun!", "info");
                 } else {
-                    const tasksFiltered = filterTasks(tasks);
+                    let tasksFiltered = filterTasks(tasks);
                     if (tasksFiltered) {
                         if (tasksFiltered.length === 0) {
                             showMessage("[!]. No hay coincidencias.", "info");
                         } else {
-                            const task = showAndSelectTask(tasksFiltered);
+                            let task = showAndSelectTask(tasksFiltered);
                             if (task) {
                                 showTask(task);
                             }
                         }
                     }
                 }
-
                 break;
             case "3": //Order
                 if (tasks.length === 0) {
                     showMessage("[!]. No hay tareas aun!", "info");
                 } else {
-                    const tasksOrdered = sortTasks(tasks);
+                    let tasksOrdered = sortTasks(tasks);
                     if (tasksOrdered) {
-                        const task = showAndSelectTask(tasksOrdered);
+                        let task = showAndSelectTask(tasksOrdered);
                         if (task) {
                             showTask(task);
                         }
                     }
                 }
                 break;
-            case "4": //search
+            case "4":
+                if (tasks.length === 0) {
+                    showMessage("[!]. No hay tareas aun!", "info");
+                } else {
+                    let task = searchAndSelectTaskByTitle(tasks);
+                    if (task) {
+                        showTask(task);
+                    }
+                }
                 break;
             case "0":
                 return;
@@ -159,7 +166,7 @@ function filterTasks(tasks: Task[]): Task[] | null {
             case "2":
                 return searchTasksByDifficulty(tasks, askDifficulty());
             case "3":
-                return searchTasksbyOverDue(tasks, new Date());
+                return getPendingOverDueTasks(tasks, new Date());
             case "0":
                 return null;
             default:

@@ -43,6 +43,16 @@ export function searchTasksbyOverDue(tasks:Task[], date:Date):Task[]{
     return tasks.filter(task => new Date(task.dueDate??"") >= new Date(date.setHours(0,0,0,0)));
 }
 
+/**
+ * returns a list of tasks where each Task is part the passed date to compare with, and are Pending or In progress.
+ * @param tasks - The list of Tasks from which to filter.
+ * @param date - The date to compare with.
+ * @returns a new List of Tasks overdue based on the passed date and status.
+ */
+export function getPendingOverDueTasks(tasks:Task[], date:Date){
+    return searchTasksbyOverDue(tasks, date).filter(task => task.status === TaskStatus.PENDING || task.status === TaskStatus.IN_PROGRESS);
+};
+
 //SORTING
 
 /**
@@ -60,7 +70,7 @@ export function sortTasksByTitle(tasks:Task[]):Task[]{
  * @returns a new array which the tasks sorted accordingly.
  */
 export function sortTasksByDueDate(tasks:Task[]):Task[]{
-    return [...tasks].sort((a,b) => (a.dueDate??"").localeCompare(b.dueDate??""));
+    return [...tasks].sort((a,b) => new Date(a.dueDate??"").getTime() - new Date(b.dueDate??"").getTime());
 }
 
 /**

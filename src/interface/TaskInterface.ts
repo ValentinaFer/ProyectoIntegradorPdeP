@@ -25,7 +25,7 @@ export function showMainMenu() {
     console.log("[3]. Eliminar una Tarea;");
     console.log("[4]. Listar las Tarea;");
     console.log("[0]. Salir");
-    return prompt(">");
+    return prompt("Seleccione una opcion: >").trim();
 }
 
 /**
@@ -97,14 +97,14 @@ export function askFieldToModify(): string {
     console.log("[5]. Fecha de vencimiento;");
     console.log("[G]. GUARDAR;");
     console.log("[C]. CANCELAR.");
-    return prompt("Ingrese una opcion>");
+    return prompt("Ingrese una opcion>").trim();
 }
 
 /**
  * Displays the Task's data, if a field is missing it will simply say "Sin ...".
  */
 export function showTask(task: TaskDisplayData) {
-    console.log("--[TAREA]--");
+    console.log("--[DATOS DE LA TAREA]--");
     console.log(`ID: ${task.id ? task.id : "Sin ID"};`);
     console.log(`Titulo: ${task.title ? task.title : "Sin Titulo"};`);
     console.log(`Descripcion: ${task.description ? task.description : "Sin Descripcion"};`);
@@ -140,15 +140,15 @@ export function askTitle(): string {
  * Asks the user for the new description and validates it before returning it. Based on the corresponding {@link TaskValidation} methods.
  * @returns the String with the new description, already validated.
  */
-export function askDescription():string{
+export function askDescription(): string {
     let description, descState;
-    while(true){
+    while (true) {
         description = prompt("Ingrese la nueva descripcion de la tarea: >");
         descState = validateDescription(description);
-        if (descState === ValidationResult.TOO_LONG){
+        if (descState === ValidationResult.TOO_LONG) {
             showMessage("[UY!] La descripcion no puede superar los 500 caracteres de maximo.", "warning");
         } else {
-            return (description.trim() === "")?"":description;
+            return (description.trim() === "") ? "" : description;
         }
     }
 }
@@ -157,16 +157,16 @@ export function askDescription():string{
  * Asks the user for the new status and validates it before returning it. Based on the corresponding {@link TaskStatus} enum.
  * @returns the Number with the new status selected, already validated.
  */
-export function askStatus(): TaskStatus{
+export function askStatus(): TaskStatus {
     let status, statusNum;
-    while(true){
+    while (true) {
         console.log("[1]. Pendiente;");
         console.log("[2]. En proceso;");
         console.log("[3]. Finalizada;");
         console.log("[4]. Cancelada;");
-        status = prompt("Ingrese el nuevo Estado de la tarea: >");
+        status = prompt("Ingrese Estado: >").trim();
         statusNum = Number.parseInt(status);
-        if (isValidStatus(statusNum)){
+        if (isValidStatus(statusNum)) {
             return statusNum;
         } else {
             showMessage("[UY!] El estado debe ser uno de los disponibles en la lista.", "warning");
@@ -178,19 +178,19 @@ export function askStatus(): TaskStatus{
  * Asks the user for the new difficulty and validates it before returning it. Based on the corresponding {@link TaskDifficulty} enum.
  * @returns the Number with the new difficulty selected, already validated.
  */
-export function askDifficulty(): TaskDifficulty{
+export function askDifficulty(): TaskDifficulty {
     let dif, difNum;
     while (true) {
         console.log("[1]. Facil;");
         console.log("[2]. Medio;");
         console.log("[3]. Dificil;");
-        dif = prompt("Ingrese la nueva dificultad de la tarea: >");
+        dif = prompt("Ingrese la nueva dificultad de la tarea: >").trim();
         difNum = Number.parseInt(dif);
-        if (isValidDifficulty(difNum)){
+        if (isValidDifficulty(difNum)) {
             return difNum;
-        }   else {
+        } else {
             showMessage("[UY!] La dificultad debe ser una de las disponibles en la lista.", "warning");
-        } 
+        }
     }
 }
 
@@ -198,33 +198,33 @@ export function askDifficulty(): TaskDifficulty{
  * Shows a menu to modify an existing date received or to add a new one, as well as the option to delete one when available. Allows to cancel, which will return the previous date received, if one is available.
  * @returns the new Date in String format, or null if it was eliminated(or if it was cancelled and the previous value for the date was null)
  */
-export function askNewDueDate(currectDueDate?:string | null): string | null{
+export function askNewDueDate(currectDueDate?: string | null): string | null {
 
-    let option : string = "", newDate: string | null = currectDueDate??null;
-    while (true){
+    let option: string = "", newDate: string | null = currectDueDate ?? null;
+    while (true) {
         console.log("--[Fecha de vencimiento]--");
-        if (newDate){
+        if (newDate) {
             console.log(`Fecha actual: ${newDate}.`);
             console.log("[1]. Cambiar la fecha;");
             console.log("[2]. Eliminar la fecha;");
-            
+
         } else {
             console.log(`Sin Fecha.`);
             console.log("[1]. Agregar una fecha;");
         }
-        console.log("[g]. GUARDAR;");
-        console.log("[c]. CANCELAR;");
-        option = prompt("Ingrese una opcion: >");
+        console.log("[G]. GUARDAR;");
+        console.log("[C]. CANCELAR;");
+        option = prompt("Ingrese una opcion: >").toLowerCase().trim();
         switch (option) {
-            case "g":
+            case "G":
                 return newDate; //returns the new Date(whether is null or an actual new date)
-            case "c":
-                return currectDueDate??null; //returns the previous dueDate(or null if undefined), no modifications applied.
+            case "C":
+                return currectDueDate ?? null; //returns the previous dueDate(or null if undefined), no modifications applied.
             case "1":
                 newDate = getNewDate();
                 break;
             case "2":
-                if (newDate){
+                if (newDate) {
                     newDate = null;
                     break;
                 }
@@ -239,7 +239,7 @@ export function askNewDueDate(currectDueDate?:string | null): string | null{
  * Returns the new date entered by the user.
  * @returns a date in String with the following format: YYYY-MM-DD.
  */
-function getNewDate():string{
+function getNewDate(): string {
     const year = getYear();
     const month = getMonth();
     const day = getDay(year, month);
@@ -253,14 +253,14 @@ function getNewDate():string{
  * @param month - The month to evaluate the day with;
  * @returns the validated value for the day in Number format.
  */
-function getDay(year:number, month:number){
+function getDay(year: number, month: number) {
     let input, day;
-    while(true){
+    while (true) {
         input = prompt("Ingrese el dia: >");
         day = Number.parseInt(input);
-        if (Number.isNaN(day)){
+        if (Number.isNaN(day)) {
             showMessage("[UY!] Debe ingresar un dia valido.", "warning");
-        } else if (!isValidDay(year, month, day)){
+        } else if (!isValidDay(year, month, day)) {
             showMessage("[UY!] Debe ingresar un dia valido para el mes seleccionado.", "warning");
         } else {
             return day
@@ -272,14 +272,14 @@ function getDay(year:number, month:number){
  * Asks the user for a proper year and returns the validated value for it. based from corresponding method from {@link TaskValidation}.
  * @returns the validated value for the year in Number format.
  */
-function getYear():number{
-    let input:string, year:number;
-    while(true){
+function getYear(): number {
+    let input: string, year: number;
+    while (true) {
         input = prompt("Ingrese el año: >");
         year = Number.parseInt(input);
-        if (Number.isNaN(year)){
+        if (Number.isNaN(year)) {
             showMessage("[UY!] Debe ingresar un año valido.", "warning");
-        } else if (!isValidYear(year)){
+        } else if (!isValidYear(year)) {
             showMessage("[UY!] Debe ingresar un año valido mayor a 1900.", "warning");
         } else {
             return year
@@ -291,14 +291,14 @@ function getYear():number{
  * Asks the user for a proper month and returns the validated value for it. based from corresponding method from {@link TaskValidation}.
  * @returns the validated value for the month in Number format.
  */
-function getMonth():number{
-    let input:string, month:number;
-    while(true){
+function getMonth(): number {
+    let input: string, month: number;
+    while (true) {
         input = prompt("Ingrese el mes: >");
         month = Number.parseInt(input);
-        if (Number.isNaN(month)){
+        if (Number.isNaN(month)) {
             showMessage("[UY!] Debe ingresar un mes valido.", "warning");
-        } else if (!isValidMonth(month)){
+        } else if (!isValidMonth(month)) {
             showMessage("[UY!] Debe ingresar un mes valido entre 1 y 12(incluidos).", "warning");
         } else {
             return month;
@@ -306,3 +306,112 @@ function getMonth():number{
     }
 }
 
+/**
+ * Asks the user for the title of a task to search and returns it, or returns null if choosing to go back instead.
+ * @returns string with the title to search with, or null if choosing to go back.
+ */
+export function askTitleForSearching(): string | null {
+    const option = prompt("Ingrese el titulo de la tarea que esta buscando(o deje vacio para volver): >");
+    if (option.trim() === "") {
+        return null;
+    } else {
+        return option;
+    }
+}
+
+/**
+ * Returns the Task selected from the array of Tasks passed, or null if they choosed to go back.
+ * @param tasks - The tasks to show as available for the user to show.
+ * @returns the Task selected, or null if the user choosed to go back.
+ */
+export function showAndSelectTask(tasks: Task[]): Task | null {
+    while (true) {
+        tasks.forEach((task, index) => console.log(`[${index + 1}]. ${task.title}, Estado: ${getStatusString(task.status)}, Vencimiento: ${task.dueDate ?? "Sin fecha"}.`)
+        );
+        const option = prompt("Ingrese una de las opciones de la lista de tareas(o 0 para volver): >").trim();
+        if (option === "0") {
+            return null;
+        } else {
+            const index = Number.parseInt(option);
+            if (Number.isNaN(index) || index <= 0 || index > tasks.length) {
+                showMessage("[UY!]. Debe ingresar un valor numerico valido.", "warning");
+            } else {
+                const task = tasks.at(index - 1);
+                if (!task) {
+                    showMessage("[UY!]. Debe seleccionar una de las opciones de la lista.", "warning");
+                } else {
+                    return task;
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Shows a menu for browsing the list of tasks, and returns the user's input. Does not validate input.
+ * 
+ * Opciones del menu: 
+ * 
+ * 0. Volver al menu principal 
+ * 1. Ver todas mis tareas;
+ * 2. Filtrar tareas;
+ * 3. Ordenar tareas;
+ * 4. Buscar tareas;
+ * 
+ * @return user's input.
+ */
+export function getListingTasksMenuOption(){
+    console.log("--[LISTAR TAREAS]--");
+    console.log("[1]. Ver todas mis tareas;");
+    console.log("[2]. Filtrar tareas;");
+    console.log("[3]. Ordenar tareas;");
+    console.log("[4]. Buscar tareas;");
+    console.log("[0]. Volver al menu principal;");
+    return prompt("Seleccione una opcion: >").trim();
+}
+
+/**
+ * Shows a menu for filtering the list of tasks, and returns the user's input. Does not validate input.
+ * 
+ * Opciones del menu: 
+ * 
+ * 0. Volver
+ * 1. Estado de las tareas;
+ * 2. Dificultad de las tareas;
+ * 3. Tareas vencidas;
+ * 
+ * @return user's input.
+ */
+export function getFilteringCriteria(){
+    console.log("--[Opciones de filtrado]--");
+    console.log("[1]. Estado de las tareas;");
+    console.log("[2]. Dificultad de las tareas;");
+    console.log("[3]. Tareas vencidas;");
+    console.log("[0]. Volver;");
+    return prompt("Seleccione una opcion: >").trim();
+}
+
+/**
+ * Shows a menu for filtering the list of tasks, and returns the user's input. Does not validate input.
+ * 
+ * Opciones del menu: 
+ * 
+ * 0. Volver
+ * 1. Titulo de las tareas(De A a Z);
+ * 2. Fecha de Vencimiento de las tareas(Las mas proximas a vencer primero);
+ * 3. Fecha de Creacion de las tareas(Las mas recientes primero);
+ * 4. Dificultad de las tareas(De Facil a Dificil);
+ * 5. Estado de las tareas(De Pendiente a Canceladas)
+ * 
+ * @return user's input.
+ */
+export function getSortingCriteria(){
+    console.log("--[Opciones de ordenado]--");
+    console.log("[1]. Titulo de las tareas(De A a Z);");
+    console.log("[2]. Fecha de Vencimiento de las tareas(Las mas proximas a vencer primero);");
+    console.log("[3]. Fecha de Creacion de las tareas(Las mas recientes primero);");
+    console.log("[4]. Dificultad de las tareas(De Facil a Dificil);");
+    console.log("[5]. Estado de las tareas(De Pendiente a Canceladas);");
+    console.log("[0]. Volver;");
+    return prompt("Seleccione una opcion: >").trim();
+}

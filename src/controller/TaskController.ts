@@ -2,25 +2,27 @@ import { TaskDifficulty } from "../constants/TaskDifficulty.js";
 import { TaskStatus } from "../constants/TaskStatus.js";
 import { ValidationResult } from "../constants/ValidationResult.js";
 import { MultipleTaskErrors } from "../exceptions/MultipleTaskErrors.js";
-import { askDescription, askDifficulty, askFieldToModify, askNewDueDate, askStatus, askTitle, confirmAction, showMainMenu, showMessage, showTask } from "../interface/TaskInterface.js";
+import { askDescription, askDifficulty, askFieldToModify, askNewDueDate, askStatus, askTitle, askTitleForSearching, confirmAction, getFilteringCriteria, getListingTasksMenuOption, getSortingCriteria, showAndSelectTask, showMainMenu, showMessage, showTask } from "../interface/TaskInterface.js";
 import type { Task, TaskDraft } from "../model/Task.js";
-import { addNewTask } from "../services/taskService.js";
+import { searchTasksByDifficulty, searchTasksbyOverDue, searchTasksByStatus, searchTasksByTitle, sortTasksByCreationDate, sortTasksByDifficulty, sortTasksByDueDate, sortTasksByStatus, sortTasksByTitle } from "../services/TaskQueries.js";
+import { addNewTask, getAllTasks } from "../services/TaskService.js";
 import { validateTitle } from "../validations/TaskValidation.js";
 
 export function startApp() {
+    let allTasks;
     while (true) {
         const option: string = showMainMenu();
         switch (option) {
-            case "1":
+            case "1": //Crear
                 const taskDraft = collectTaskDraft();
-                if (taskDraft){
+                if (taskDraft) {
                     try {
                         const newTask = addNewTask(taskDraft)
-                        if (newTask){
+                        if (newTask) {
                             showMessage("[Exito!]. La Nueva Tarea fue creada con exito!", "success");
                         }
-                    } catch(exception){
-                        if (exception instanceof MultipleTaskErrors){
+                    } catch (exception) {
+                        if (exception instanceof MultipleTaskErrors) {
                             showMessage("[UY!]. Ocurrio algo mientras se intentaba crear la tarea;", "error");
                             exception.errors.forEach(validationError => {
                                 showMessage(`Campo: ${validationError.field}, error: ${validationError.reason}`, "error");
@@ -31,13 +33,32 @@ export function startApp() {
                     };
                 }
                 break;
-            case "2":
-
+            case "2": //Editar
+                allTasks = getAllTasks();
+                if (allTasks.length === 0) {
+                    showMessage("[!]. No hay tareas aun!", "info");
+                } else {
+                    const taskSelected = searchAndSelectTaskByTitle(allTasks);
+                    if (taskSelected !== null) {
+                        const taskChanges = collectTaskDraft(taskSelected);
+                        if (taskChanges) {
+                            //edit
+                        }
+                    }
+                }
                 break;
-            case "3":
-
+            case "3": //Eliminar
+                allTasks = getAllTasks();
+                if (allTasks.length === 0) {
+                    showMessage("[!]. No hay tareas aun!", "info");
+                } else {
+                    const taskSelected = searchAndSelectTaskByTitle(allTasks);
+                    if (taskSelected !== null) {
+                        //delete
+                    }
+                }
                 break;
-            case "4":
+            case "4": //Listar
 
                 break;
             case "0":
@@ -50,18 +71,135 @@ export function startApp() {
     }
 }
 
-function askSearchingCriteria(){
-    
+function openTasksListingMenu() {
+    while (true) {
+        const tasks = getAllTasks();
+        const option = getListingTasksMenuOption();
+        switch (option) {
+            case "1": //All
+                if (tasks.length === 0) {
+                    showMessage("[!]. No hay tareas aun!", "info");
+                } else {
+                    const task = showAndSelectTask(tasks);
+                    if (task) {
+                        showTask(task);
+                    }
+                }
+                break;
+            case "2": //Filter
+                if (tasks.length === 0) {
+                    showMessage("[!]. No hay tareas aun!", "info");
+                } else {
+                    const tasksFiltered = filterTasks(tasks);
+                    if (tasksFiltered) {
+                        if (tasksFiltered.length === 0) {
+                            showMessage("[!]. No hay coincidencias.", "info");
+                        } else {
+                            const task = showAndSelectTask(tasksFiltered);
+                            if (task) {
+                                showTask(task);
+                            }
+                        }
+                    }
+                }
+
+                break;
+            case "3": //Order
+                if (tasks.length === 0) {
+                    showMessage("[!]. No hay tareas aun!", "info");
+                } else {
+                    const tasksOrdered = sortTasks(tasks);
+                    if (tasksOrdered) {
+                        const task = showAndSelectTask(tasksOrdered);
+                        if (task) {
+                            showTask(task);
+                        }
+                    }
+                }
+                break;
+            case "4": //search
+                break;
+            case "0":
+                return;
+            default:
+                showMessage("[UY!]. Debe ingresar una opcion valida del menu.", "warning");
+                break;
+        }
+    }
 }
 
-function collectTaskDraft(task?:Task): TaskDraft | null{
-    let option:string;
-    let taskDraft:TaskDraft;
-    if (!task){
-        task = {description:"", status:TaskStatus.PENDING, difficulty:TaskDifficulty.EASY} as Task;
+function sortTasks(tasks: Task[]): Task[] | null {
+    while (true) {
+        const criteria = getSortingCriteria();
+        switch (criteria) {
+            case "1":
+                return sortTasksByTitle(tasks);
+            case "2":
+                return sortTasksByDueDate(tasks);
+            case "3":
+                return sortTasksByCreationDate(tasks);
+            case "4":
+                return sortTasksByDifficulty(tasks);
+            case "5":
+                return sortTasksByStatus(tasks);
+            case "0":
+                return null;
+            default:
+                showMessage("[UY!]. Debe ingresar una opcion valida del menu.", "warning");
+        }
     }
-    taskDraft = {...task};
-    while (true){
+}
+
+function filterTasks(tasks: Task[]): Task[] | null {
+    while (true) {
+        const criteria = getFilteringCriteria()
+        switch (criteria) {
+            case "1":
+                return searchTasksByStatus(tasks, askStatus());
+            case "2":
+                return searchTasksByDifficulty(tasks, askDifficulty());
+            case "3":
+                return searchTasksbyOverDue(tasks, new Date());
+            case "0":
+                return null;
+            default:
+                showMessage("[UY!]. Debe ingresar una opcion valida del menu.", "warning");
+        }
+    }
+}
+
+/**
+ * Returns a task selected from the filtered array of tasks passed by parameters, filtered by a title asked to the user.
+ * @param tasks - The initial list of tasks from which to filter from and then select a task from.
+ * @returns a Task selected, or null if choosing to cancel and go back.
+ */
+function searchAndSelectTaskByTitle(tasks: Task[]): Task | null {
+    const title = askTitleForSearching();
+    if (title === null) {
+        return null;
+    }
+    const tasksFiltered = searchTasksByTitle(tasks, title);
+    if (tasksFiltered.length <= 0) {
+        showMessage("[!]. No hubieron coincidencias", "info");
+        return null;
+    }
+
+    return showAndSelectTask(tasksFiltered);
+}
+
+/**
+ * Returns changes applied into a "dummy" task(a draft) and returns it or returns null if choosing to cancel.
+ * @param task - an Optional task with information of an existing task to modify from, if left empty it assumes it's a new task creation, otherwise editing an existing one.
+ * @returns a {@link TaskDraft} with the changes the user wants to make on the Task, or {null} if wishing to cancel the operation.
+ */
+function collectTaskDraft(task?: Task): TaskDraft | null {
+    let option: string;
+    let taskDraft: TaskDraft;
+    if (!task) {
+        task = { description: "", status: TaskStatus.PENDING, difficulty: TaskDifficulty.EASY } as Task;
+    }
+    taskDraft = { title: task.title, description: task.description, status: task.status, difficulty: task.difficulty, dueDate: task.dueDate };
+    while (true) {
         showTask(taskDraft);
         option = askFieldToModify();
         switch (option.toLowerCase()) {
@@ -81,7 +219,7 @@ function collectTaskDraft(task?:Task): TaskDraft | null{
                 taskDraft.dueDate = askNewDueDate(taskDraft.dueDate);
                 break;
             case "g":
-                if (validateTitle(taskDraft.title) !== ValidationResult.VALID){
+                if (validateTitle(taskDraft.title) !== ValidationResult.VALID) {
                     showMessage("[UY!]. Debe ingresar un titulo.", "warning");
                 } else {
                     return taskDraft;

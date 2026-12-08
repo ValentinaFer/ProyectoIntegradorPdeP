@@ -13,3 +13,9 @@ export function addNewTask(task:TaskDraft):Task{
     tasks.push(newTask);
     return newTask;
 }
+/**
+ * returns a shallow copy of the array of Tasks.
+ */
+export function getAllTasks(){
+    return [...tasks];
+}

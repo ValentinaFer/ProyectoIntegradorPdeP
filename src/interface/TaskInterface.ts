@@ -104,7 +104,7 @@ export function askFieldToModify(): string {
  * Displays the Task's data, if a field is missing it will simply say "Sin ...".
  */
 export function showTask(task: TaskDisplayData) {
-    console.log("--[DATOS DE LA TAREA]--");
+    console.log("\n--[DATOS DE LA TAREA]--");
     console.log(`ID: ${task.id ? task.id : "Sin ID"};`);
     console.log(`Titulo: ${task.title ? task.title : "Sin Titulo"};`);
     console.log(`Descripcion: ${task.description ? task.description : "Sin Descripcion"};`);
@@ -216,9 +216,9 @@ export function askNewDueDate(currectDueDate?: string | null): string | null {
         console.log("[C]. CANCELAR;");
         option = prompt("Ingrese una opcion: >").toLowerCase().trim();
         switch (option) {
-            case "G":
+            case "g":
                 return newDate; //returns the new Date(whether is null or an actual new date)
-            case "C":
+            case "c":
                 return currectDueDate ?? null; //returns the previous dueDate(or null if undefined), no modifications applied.
             case "1":
                 newDate = getNewDate();
@@ -229,7 +229,7 @@ export function askNewDueDate(currectDueDate?: string | null): string | null {
                     break;
                 }
             default:
-                showMessage("[UY!] La dificultad debe ser una de las disponibles en la lista.", "warning");
+                showMessage("[UY!] Debe seleccionar una de las opciones del menu.", "warning");
                 break;
         }
     };

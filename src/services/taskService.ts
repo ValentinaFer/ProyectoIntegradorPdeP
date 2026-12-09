@@ -3,6 +3,7 @@ import { InvalidTaskDataError } from "../exceptions/InvalidTaskDataError.js";
 import { MultipleTaskErrors } from "../exceptions/MultipleTaskErrors.js";
 import { createTask, type Task, type TaskDraft } from "../model/Task.js";
 import { isValidDateString, isValidDifficulty, isValidStatus, validateDescription, validateTitle } from "../validations/TaskValidation.js";
+import { sortTasksByTitle } from "./TaskQueries.js";
 
 let tasks: Task[] = [];
 
@@ -18,15 +19,16 @@ export function addNewTask(task: TaskDraft): Task {
     return newTask;
 }
 /**
- * returns a shallow copy of the array of Tasks.
+ * returns a shallow copy of the array of Tasks sorted by title.
  */
 export function getAllTasks() {
-    return [...tasks];
+    return sortTasksByTitle(tasks);
 }
 
 /**
  * Looks for the task by the id and applies the changes from the draft. Validates the draft fields before applying the changes to the task with the matching ID. 
  * @param taskChanges
+ * @returns the Task edited, or null if it wasn't found.
  * @throws a {@link MultipleTaskErrors} with the errors found in the draft if it had some invalid values. 
  */
 export function editTask(taskChanges: TaskDraft, id: string): Task | null{
@@ -54,9 +56,11 @@ export function editTask(taskChanges: TaskDraft, id: string): Task | null{
             multipleErrors.push(new InvalidTaskDataError("Fecha de Vencimiento", ValidationResult.NON_VALID));
         }
     }
+
     if (multipleErrors.length !== 0) {
         throw new MultipleTaskErrors(multipleErrors);
     }
+
     if (task.title.toLowerCase().localeCompare(taskChanges.title.toLowerCase()) !== 0){
         task.changeTitle(taskChanges.title);
     }
@@ -73,4 +77,17 @@ export function editTask(taskChanges: TaskDraft, id: string): Task | null{
         task.changeDueDate(taskChanges.dueDate);
     }
     return task;
+}
+
+/**
+ * deletes a task with the matching ID from the array.
+ * @param taskId - The UUID id of the task to delete.
+ * @returns the removed Task, or null if it wasn't found.
+ */
+export function deleteTask(taskId:string): Task | null{
+    const index = tasks.findIndex(task => task.id === taskId);
+    if (index === -1){
+        return null;
+    }
+    return tasks.splice(index,1)[0] ?? null;
 }

@@ -5,20 +5,19 @@ import { MultipleTaskErrors } from "../exceptions/MultipleTaskErrors.js";
 import { askDescription, askDifficulty, askFieldToModify, askNewDueDate, askStatus, askTitle, askTitleForSearching, confirmAction, getFilteringCriteria, getListingTasksMenuOption, getSortingCriteria, showAndSelectTask, showMainMenu, showMessage, showTask } from "../interface/TaskInterface.js";
 import type { Task, TaskDraft } from "../model/Task.js";
 import { getPendingOverDueTasks, searchTasksByDifficulty, searchTasksbyOverDue, searchTasksByStatus, searchTasksByTitle, sortTasksByCreationDate, sortTasksByDifficulty, sortTasksByDueDate, sortTasksByStatus, sortTasksByTitle } from "../services/TaskQueries.js";
-import { addNewTask, editTask, getAllTasks } from "../services/TaskService.js";
+import { addNewTask, deleteTask, editTask, getAllTasks } from "../services/TaskService.js";
 import { validateTitle } from "../validations/TaskValidation.js";
 
 export function startApp() {
-    let allTasks;
     while (true) {
+        const allTasks = getAllTasks();
         const option: string = showMainMenu();
         switch (option) {
             case "1": //Crear
                 const taskDraft = collectTaskDraft();
                 if (taskDraft) {
                     try {
-                        const newTask = addNewTask(taskDraft)
-                        if (newTask) {
+                        if (addNewTask(taskDraft)) {
                             showMessage("[Exito!]. La Nueva Tarea fue creada con exito!", "success");
                         }
                     } catch (exception) {
@@ -34,7 +33,6 @@ export function startApp() {
                 }
                 break;
             case "2": //Editar
-                allTasks = getAllTasks();
                 if (allTasks.length === 0) {
                     showMessage("[!]. No hay tareas aun!", "info");
                 } else {
@@ -43,8 +41,7 @@ export function startApp() {
                         const taskChanges = collectTaskDraft(taskSelected);
                         if (taskChanges) {
                             try {
-                                const newTask = editTask(taskChanges, taskSelected.id)
-                                if (newTask){
+                                if (editTask(taskChanges, taskSelected.id)) {
                                     showMessage("[Exito!]. La Tarea fue editada con exito!", "success");
                                 } else {
                                     showMessage("[UY!]. La Tarea no fue encontrada!", "error");
@@ -64,20 +61,27 @@ export function startApp() {
                 }
                 break;
             case "3": //Eliminar
-                allTasks = getAllTasks();
                 if (allTasks.length === 0) {
                     showMessage("[!]. No hay tareas aun!", "info");
                 } else {
                     const taskSelected = searchAndSelectTaskByTitle(allTasks);
-                    if (taskSelected !== null) {
-                        //delete
+                    if (taskSelected !== null && confirmAction(`Eliminacion de Tarea con titulo: ${taskSelected.title}.`)) {
+                        if (deleteTask(taskSelected.id)) {
+                            showMessage("[Exito!]. Tarea eliminada con Exito!", "success");
+                        } else {
+                            showMessage("[Error]. La tarea no fue encontrada para eliminar!", "error");
+                        }
                     }
                 }
                 break;
             case "4": //Listar
-                openTasksListingMenu();
+                if (allTasks.length === 0) {
+                    showMessage("[!]. No hay tareas aun!", "info");
+                } else {
+                    openTasksListingMenu();
+                }
                 break;
-            case "0":
+            case "0": //Salir
                 if (confirmAction("Salir de el programa.")) return;
                 break;
             default:
@@ -223,7 +227,7 @@ function collectTaskDraft(task?: Task): TaskDraft | null {
     }
     taskDraft = { title: task.title, description: task.description, status: task.status, difficulty: task.difficulty, dueDate: task.dueDate };
     while (true) {
-        showTask({...taskDraft, id:task.id, creationDate:task.creationDate, lastEditedDate:task.lastEditedDate});
+        showTask({ ...taskDraft, id: task.id, creationDate: task.creationDate, lastEditedDate: task.lastEditedDate });
         option = askFieldToModify();
         switch (option.toLowerCase()) {
             case "1":

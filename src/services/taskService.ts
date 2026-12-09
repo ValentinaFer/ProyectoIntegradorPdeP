@@ -1,128 +1,10 @@
+import { ValidationResult } from "../constants/ValidationResult.js";
+import { InvalidTaskDataError } from "../exceptions/InvalidTaskDataError.js";
+import { MultipleTaskErrors } from "../exceptions/MultipleTaskErrors.js";
 import { createTask, type Task, type TaskDraft } from "../model/Task.js";
+import { isValidDateString, isValidDifficulty, isValidStatus, validateDescription, validateTitle } from "../validations/TaskValidation.js";
 
-let tasks:Task[] = [];
-/*tasks = [ //FOR easier TESTING
-    {id: "1", 
-        title:"Finish DB assignment", 
-        description:"Complete the ER diagram and SQL queries.", 
-        status:1, 
-        difficulty:3, 
-        dueDate:"2026-12-10", 
-        creationDate:new Date("2026-11-20"), 
-        lastEditedDate:null},
-    {id: "2", 
-        title:"Buy Groceries", 
-        description:"Get milk, eggs, bread and oranges.", 
-        status:1, 
-        difficulty:1, 
-        dueDate:"2026-12-9", 
-        creationDate:new Date("2026-12-1"), 
-        lastEditedDate:null},
-    {id: "3", 
-        title:"Study JAVA", 
-        description:"Review inheritance, interfaces and exceptions.", 
-        status:1, 
-        difficulty:2, 
-        dueDate:"2026-12-15", 
-        creationDate:new Date("2026-11-25"), 
-        lastEditedDate:null},
-    {id: "4", 
-        title:"Clean bedroom", 
-        description:"Organize desk, wardrobe and bookshelves.", 
-        status:3, 
-        difficulty:1, 
-        dueDate:"2026-12-2", 
-        creationDate:new Date("2026-11-18"), 
-        lastEditedDate:null},
-    {id: "5", 
-        title:"Submit paradigms project", 
-        description:"Finish the TypeScript task manager.", 
-        status:1, 
-        difficulty:3, 
-        dueDate:"2026-12-11", 
-        creationDate:new Date("2026-12-3"), 
-        lastEditedDate:null},
-    {id: "6", 
-        title:"Water plants", 
-        description:"Water the indoor plants and check their soil.", 
-        status:3, 
-        difficulty:1, 
-        dueDate:"2026-12-5", 
-        creationDate:new Date("2026-11-28"), 
-        lastEditedDate:null},
-    {id: "7", 
-        title:"Read documentation", 
-        description:"Review the TypeScript documentation about prototypes.", 
-        status:1, 
-        difficulty:2, 
-        dueDate:null, 
-        creationDate:new Date("2026-12-4"), 
-        lastEditedDate:null},
-    {id: "8", 
-        title:"Book dentist appointment", 
-        description:"Call the clinic to schedule a checkup.", 
-        status:1, 
-        difficulty:1, 
-        dueDate:"2026-12-6", 
-        creationDate:new Date("2026-11-22"), 
-        lastEditedDate:null},
-    {id: "9", 
-        title:"Finish DB assignment", 
-        description:"Correct the database relationships and cardinalities.", 
-        status:4, 
-        difficulty:2, 
-        dueDate:"2026-12-1", 
-        creationDate:new Date("2026-11-30"), 
-        lastEditedDate:null},
-    {id: "10", 
-        title:"Exercise", 
-        description:"Go for a walk and complete a short strength workout.", 
-        status:1, 
-        difficulty:2, 
-        dueDate:"2026-12-8", 
-        creationDate:new Date("2026-12-5"), 
-        lastEditedDate:null},
-    {id: "11", 
-        title:"Organize university notes", 
-        description:"Sort notes from Math II and Java classes.", 
-        status:3, 
-        difficulty:2, 
-        dueDate:"2026-12-4", 
-        creationDate:new Date("2026-11-25"), 
-        lastEditedDate:null},
-    {id: "12", 
-        title:"Prepare presentation", 
-        description:"Create slides explaining functional programming.", 
-        status:1, 
-        difficulty:3, 
-        dueDate:null, 
-        creationDate:new Date("2026-12-2"), 
-        lastEditedDate:null},
-    {id: "13", 
-        title:"Buy groceries", 
-        description:"Purchase cleaning supplies and toiletries.", 
-        status:4, 
-        difficulty:1, 
-        dueDate:"2026-12-7", 
-        creationDate:new Date("2026-12-1"), 
-        lastEditedDate:null},
-    {id: "14", 
-        title:"Fix programming errors", 
-        description:"Debug the task search and sorting functions.", 
-        status:1, 
-        difficulty:3, 
-        dueDate:"2026-12-9", 
-        creationDate:new Date("2026-12-5"), 
-        lastEditedDate:null},
-    {id: "15", 
-        title:"Watch lecture", 
-        description:"Review the recorded lectures about relational databases.", 
-        status:3, 
-        difficulty:1, 
-        dueDate:"2026-12-3", 
-        creationDate:new Date("2026-12-3"), 
-        lastEditedDate:null},
-];*/
+let tasks: Task[] = [];
 
 /**
  * Creates the new Task with the data received and adds it to the collection if possible.
@@ -130,7 +12,7 @@ let tasks:Task[] = [];
  * @returns the Task created with it's appropiate ID and creationDate.
  * @throws a {@link MultipleTaskErrors} containing the different errors if some occurred.
  */
-export function addNewTask(task:TaskDraft):Task{
+export function addNewTask(task: TaskDraft): Task {
     const newTask = createTask(task);
     tasks.push(newTask);
     return newTask;
@@ -138,6 +20,57 @@ export function addNewTask(task:TaskDraft):Task{
 /**
  * returns a shallow copy of the array of Tasks.
  */
-export function getAllTasks(){
+export function getAllTasks() {
     return [...tasks];
+}
+
+/**
+ * Looks for the task by the id and applies the changes from the draft. Validates the draft fields before applying the changes to the task with the matching ID. 
+ * @param taskChanges
+ * @throws a {@link MultipleTaskErrors} with the errors found in the draft if it had some invalid values. 
+ */
+export function editTask(taskChanges: TaskDraft, id: string): Task | null{
+    const task: Task | undefined = tasks.find(task => task.id === id);
+
+    if (!task) return null;
+
+    const multipleErrors = [];
+    const titleValidation = validateTitle(taskChanges.title);
+    if (titleValidation !== ValidationResult.VALID) {
+        multipleErrors.push(new InvalidTaskDataError("Titulo", titleValidation));
+    }
+    const descValidation = validateDescription(taskChanges.description);
+    if (descValidation !== ValidationResult.VALID) {
+        multipleErrors.push(new InvalidTaskDataError("Descripcion", descValidation));
+    }
+    if (!isValidStatus(taskChanges.status)) {
+        multipleErrors.push(new InvalidTaskDataError("Estado", ValidationResult.NON_VALID));
+    }
+    if (!isValidDifficulty(taskChanges.difficulty)) {
+        multipleErrors.push(new InvalidTaskDataError("Dificultad", ValidationResult.NON_VALID));
+    }
+    if (taskChanges.dueDate) {
+        if (!isValidDateString(taskChanges.dueDate)) {
+            multipleErrors.push(new InvalidTaskDataError("Fecha de Vencimiento", ValidationResult.NON_VALID));
+        }
+    }
+    if (multipleErrors.length !== 0) {
+        throw new MultipleTaskErrors(multipleErrors);
+    }
+    if (task.title.toLowerCase().localeCompare(taskChanges.title.toLowerCase()) !== 0){
+        task.changeTitle(taskChanges.title);
+    }
+    if (task.description.toLowerCase().localeCompare(taskChanges.description.toLowerCase()) !== 0){
+        task.changeDescription(taskChanges.description);
+    }
+    if (task.status !== taskChanges.status){
+        task.changeStatus(taskChanges.status);
+    }
+    if (task.difficulty !== taskChanges.difficulty){
+        task.changeDifficulty(taskChanges.difficulty);
+    }
+    if (task.dueDate??"".localeCompare(taskChanges.dueDate??"") !== 0){
+        task.changeDueDate(taskChanges.dueDate);
+    }
+    return task;
 }

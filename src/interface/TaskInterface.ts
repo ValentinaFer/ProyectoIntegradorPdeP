@@ -112,7 +112,7 @@ export function showTask(task: TaskDisplayData) {
     console.log(`Dificil: ${getDifficultyString(task.difficulty)};`);
     console.log(`Fecha de Vencimiento: ${task.dueDate ? task.dueDate : "Sin fecha de Vencimiento"};`);
 
-    console.log(`Fecha de Creacion: ${task.creationDate ? task.dueDate : "Sin fecha de Creacion"};`);
+    console.log(`Fecha de Creacion: ${task.creationDate ? task.creationDate : "Sin fecha de Creacion"};`);
 
     console.log(`Fecha de Ultima edicion: ${task.lastEditedDate ? task.lastEditedDate : "Sin fecha de Ultima edicion"};`);
 }

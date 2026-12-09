@@ -5,7 +5,7 @@ import { MultipleTaskErrors } from "../exceptions/MultipleTaskErrors.js";
 import { askDescription, askDifficulty, askFieldToModify, askNewDueDate, askStatus, askTitle, askTitleForSearching, confirmAction, getFilteringCriteria, getListingTasksMenuOption, getSortingCriteria, showAndSelectTask, showMainMenu, showMessage, showTask } from "../interface/TaskInterface.js";
 import type { Task, TaskDraft } from "../model/Task.js";
 import { getPendingOverDueTasks, searchTasksByDifficulty, searchTasksbyOverDue, searchTasksByStatus, searchTasksByTitle, sortTasksByCreationDate, sortTasksByDifficulty, sortTasksByDueDate, sortTasksByStatus, sortTasksByTitle } from "../services/TaskQueries.js";
-import { addNewTask, getAllTasks } from "../services/TaskService.js";
+import { addNewTask, editTask, getAllTasks } from "../services/TaskService.js";
 import { validateTitle } from "../validations/TaskValidation.js";
 
 export function startApp() {
@@ -42,7 +42,23 @@ export function startApp() {
                     if (taskSelected !== null) {
                         const taskChanges = collectTaskDraft(taskSelected);
                         if (taskChanges) {
-                            //edit
+                            try {
+                                const newTask = editTask(taskChanges, taskSelected.id)
+                                if (newTask){
+                                    showMessage("[Exito!]. La Tarea fue editada con exito!", "success");
+                                } else {
+                                    showMessage("[UY!]. La Tarea no fue encontrada!", "error");
+                                }
+                            } catch (exception) {
+                                if (exception instanceof MultipleTaskErrors) {
+                                    showMessage("[UY!]. Ocurrio algo mientras se intentaba editar la tarea;", "error");
+                                    exception.errors.forEach(validationError => {
+                                        showMessage(`Campo: ${validationError.field}, error: ${validationError.reason}`, "error");
+                                    })
+                                } else {
+                                    showMessage("[UY!]. Ocurrio algo INESPERADO mientras se intentaba editar la tarea;", "error");
+                                }
+                            };
                         }
                     }
                 }
@@ -207,7 +223,7 @@ function collectTaskDraft(task?: Task): TaskDraft | null {
     }
     taskDraft = { title: task.title, description: task.description, status: task.status, difficulty: task.difficulty, dueDate: task.dueDate };
     while (true) {
-        showTask(taskDraft);
+        showTask({...taskDraft, id:task.id, creationDate:task.creationDate, lastEditedDate:task.lastEditedDate});
         option = askFieldToModify();
         switch (option.toLowerCase()) {
             case "1":

@@ -20,13 +20,18 @@ export type TaskDisplayData = {
 //The public represensation of a task
 export type Task = {
     readonly id: string;
-    title: string;
-    description: string;
-    status: TaskStatus;
-    difficulty: TaskDifficulty;
+    readonly title: string;
+    readonly description: string;
+    readonly status: TaskStatus;
+    readonly difficulty: TaskDifficulty;
     readonly creationDate: Date;
-    dueDate: string | null;
+    readonly dueDate: string | null;
     readonly lastEditedDate: Date | null;
+    changeTitle(newTitle: string): void;
+    changeDescription(newDescription: string): void;
+    changeStatus(newStatus: TaskStatus): void;
+    changeDifficulty(newDifficulty: TaskDifficulty): void;
+    changeDueDate(newDueDate: string | null): void;
 }
 
 //The internal representation for a new Task
@@ -51,6 +56,17 @@ export type ExistingTaskData = {
     creationDate: Date; //represents a specific moment, hence why Date type
     dueDate: string | null; //represents a calendar day, hence why not a Date type
     lastEditedDate: Date | null; //represents a specific moment
+}
+
+/**
+ * The task used to pass data, it has only the fields that can be edited by the user.
+ */
+export type TaskDraft = {
+    title:string,
+    description:string,
+    status:TaskStatus,
+    difficulty:TaskDifficulty,
+    dueDate:string | null
 }
 
 //associates each task object with its private data without putting them directly on the task. allows for runtime encapsulation and more!
@@ -134,7 +150,6 @@ const taskPrototype = {
      * @throws a {@link InvalidTaskDataError} if status is not valid.
      */
     changeStatus: function (newStatus: TaskStatus) {
-        const validValues = Object.values(TaskStatus);
         if (!isValidStatus(newStatus)) {
             throw new InvalidTaskDataError(`Estado`, ValidationResult.NON_VALID);
         }
@@ -173,19 +188,8 @@ const taskPrototype = {
 }
 
 /**
- * The task used to pass data, it has only the fields that can be edited by the user.
- */
-export type TaskDraft = {
-    title:string,
-    description:string,
-    status:TaskStatus,
-    difficulty:TaskDifficulty,
-    dueDate:string | null
-}
-
-/**
  * creates a task from the data passed based on {@link TaskDraft}
- * @param the {@link TaskDraft} with the attributes of the Task to create
+ * @param taskDraft - {@link TaskDraft} with the attributes of the Task to create
  * @return the newly created and properly initialized {@link Task} with an ID, creationDate and default values if necessary.
  * @throws a {@link MultipleTaskErrors} with the errors found for each field
  */

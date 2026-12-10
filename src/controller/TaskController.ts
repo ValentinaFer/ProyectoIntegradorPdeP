@@ -2,10 +2,10 @@ import { TaskDifficulty } from "../constants/TaskDifficulty.js";
 import { TaskStatus } from "../constants/TaskStatus.js";
 import { ValidationResult } from "../constants/ValidationResult.js";
 import { MultipleTaskErrors } from "../exceptions/MultipleTaskErrors.js";
-import { askDescription, askDifficulty, askFieldToModify, askNewDueDate, askStatus, askTitle, askTitleForSearching, confirmAction, getFilteringCriteria, getListingTasksMenuOption, getSortingCriteria, showAndSelectTask, showMainMenu, showMessage, showTask } from "../interface/TaskInterface.js";
+import { askDescription, askDifficulty, askFieldToModify, askNewDueDate, askStatus, askTitle, askTitleForSearching, confirmAction, getFilteringCriteria, getListingTasksMenuOption, getSortingCriteria, showAndSelectTask, showMainMenu, showMessage, showStatistics, showTask } from "../interface/TaskInterface.js";
 import type { Task, TaskDraft } from "../model/Task.js";
 import { getPendingOverDueTasks, searchTasksByDifficulty, searchTasksByStatus, searchTasksByTitle, sortTasksByCreationDate, sortTasksByDifficulty, sortTasksByDueDate, sortTasksByStatus, sortTasksByTitle } from "../services/TaskQueries.js";
-import { addNewTask, deleteTask, editTask, getAllTasks } from "../services/taskService.js";
+import { addNewTask, deleteTask, editTask, getAllTasks, getStatistics } from "../services/taskService.js";
 import { validateTitle } from "../validations/TaskValidation.js";
 
 export function startApp() {
@@ -80,6 +80,9 @@ export function startApp() {
                 } else {
                     openTasksListingMenu();
                 }
+                break;
+            case "5":
+                showStatistics(getStatistics());
                 break;
             case "0": //Salir
                 if (confirmAction("Salir de el programa.")) return;
@@ -260,4 +263,5 @@ function collectTaskDraft(task?: Task): TaskDraft | null {
         }
     }
 }
+
 

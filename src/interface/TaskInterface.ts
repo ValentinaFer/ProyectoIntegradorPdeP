@@ -4,6 +4,7 @@ import { getStatusString, TaskStatus } from "../constants/TaskStatus.js";
 import { getDifficultyString, TaskDifficulty } from "../constants/TaskDifficulty.js";
 import { isValidDay, isValidDifficulty, isValidMonth, isValidStatus, isValidYear, validateDescription, validateTitle } from "../validations/TaskValidation.js";
 import { ValidationResult } from "../constants/ValidationResult.js";
+import { getStatistics } from "../services/taskService.js";
 const prompt = PromptSync({ sigint: true });
 
 /**
@@ -16,15 +17,19 @@ const prompt = PromptSync({ sigint: true });
  * 2. Editar una Tarea;
  * 3. Eliminar una Tarea;
  * 4. Listar las Tareas;
+ * 5. Ver estadisticas;
  */
 export function showMainMenu() {
-    console.log("===[SISTEMA DE GESTION DE TAREAS]===");
-    console.log("      ===[MENU PRINCIPAL]===");
+    console.log("================================");
+    console.log("=[SISTEMA DE GESTION DE TAREAS]=");
+    console.log("    ===[MENU PRINCIPAL]===");
     console.log("[1]. Crear una nueva Tarea;");
     console.log("[2]. Editar una Tarea;");
     console.log("[3]. Eliminar una Tarea;");
     console.log("[4]. Listar las Tarea;");
+    console.log("[5]. Ver estadisticas;");
     console.log("[0]. Salir");
+    console.log("===============================");
     return prompt("Seleccione una opcion: >").trim();
 }
 
@@ -39,7 +44,7 @@ export function confirmAction(action: string): boolean {
     let ans: string;
     while (true) {
         console.log(`Esta seguro que desea continuar con: ${action}?`);
-        ans = prompt("S/N").trim().toLowerCase();
+        ans = prompt("S/N >").trim().toLowerCase();
         if (ans === "s" || ans === "si") {
             return true;
         } else if (ans === "n" || ans === "no") {
@@ -89,6 +94,8 @@ export function showMessage(msg: string, type?: "success" | "error" | "warning" 
  * @returns string - User's input.
  */
 export function askFieldToModify(): string {
+    
+    console.log("=====================");
     console.log("===[MENU EDICION DE TAREA]===");
     console.log("[1]. titulo;");
     console.log("[2]. Descripcion;");
@@ -104,7 +111,10 @@ export function askFieldToModify(): string {
  * Displays the Task's data, if a field is missing it will simply say "Sin ...".
  */
 export function showTask(task: TaskDisplayData) {
-    console.log("\n--[DATOS DE LA TAREA]--");
+    
+    console.log("=====================");
+    console.log("  DATOS DE LA TAREA  ");
+    console.log("=====================");
     console.log(`ID: ${task.id ? task.id : "Sin ID"};`);
     console.log(`Titulo: ${task.title ? task.title : "Sin Titulo"};`);
     console.log(`Descripcion: ${task.description ? task.description : "Sin Descripcion"};`);
@@ -202,9 +212,12 @@ export function askNewDueDate(currectDueDate?: string | null): string | null {
 
     let option: string = "", newDate: string | null = currectDueDate ?? null;
     while (true) {
-        console.log("--[Fecha de vencimiento]--");
+        console.log("=====================");
+        console.log(" Fecha de vencimiento");
+        console.log("=====================");
         if (newDate) {
             console.log(`Fecha actual: ${newDate}.`);
+            console.log("------------------------");
             console.log("[1]. Cambiar la fecha;");
             console.log("[2]. Eliminar la fecha;");
 
@@ -326,6 +339,7 @@ export function askTitleForSearching(): string | null {
  */
 export function showAndSelectTask(tasks: Task[]): Task | null {
     while (true) {
+        console.log("=====================");
         tasks.forEach((task, index) => console.log(`[${index + 1}]. ${task.title}, ${getStatusString(task.status)}, ${getDifficultyString(task.difficulty)}, Vencimiento: ${task.dueDate ?? "Sin fecha"}.`)
         );
         const option = prompt("Ingrese una de las opciones de la lista de tareas(o 0 para volver): >").trim();
@@ -361,12 +375,16 @@ export function showAndSelectTask(tasks: Task[]): Task | null {
  * @return user's input.
  */
 export function getListingTasksMenuOption(){
-    console.log("--[LISTAR TAREAS]--");
+    
+    console.log("=====================");
+    console.log("    LISTAR TAREAS    ");
+    console.log("=====================");
     console.log("[1]. Ver todas mis tareas;");
     console.log("[2]. Filtrar tareas;");
     console.log("[3]. Ordenar tareas;");
     console.log("[4]. Buscar tareas;");
     console.log("[0]. Volver al menu principal;");
+    console.log("=====================");
     return prompt("Seleccione una opcion: >").trim();
 }
 
@@ -383,11 +401,14 @@ export function getListingTasksMenuOption(){
  * @return user's input.
  */
 export function getFilteringCriteria(){
-    console.log("--[Opciones de filtrado]--");
+    console.log("=====================");
+    console.log("Opciones de filtrado");
+    console.log("=====================");
     console.log("[1]. Estado de las tareas;");
     console.log("[2]. Dificultad de las tareas;");
     console.log("[3]. Tareas vencidas(Excluye tareas Finalizadas o Canceladas);");
     console.log("[0]. Volver;");
+    console.log("=====================");
     return prompt("Seleccione una opcion: >").trim();
 }
 
@@ -406,12 +427,42 @@ export function getFilteringCriteria(){
  * @return user's input.
  */
 export function getSortingCriteria(){
-    console.log("--[Opciones de ordenado]--");
+    
+    console.log("=====================");
+    console.log("Opciones de ordenado");
+    console.log("=====================");
     console.log("[1]. Titulo de las tareas(De A a Z);");
     console.log("[2]. Fecha de Vencimiento de las tareas(Tareas vencidas primero, luego a futuro, y con las tareas sin fecha al final);");
     console.log("[3]. Fecha de Creacion de las tareas(Las mas recientes primero);");
     console.log("[4]. Dificultad de las tareas(De Facil a Dificil);");
     console.log("[5]. Estado de las tareas(De Pendiente a Canceladas);");
     console.log("[0]. Volver;");
+    console.log("=====================");
     return prompt("Seleccione una opcion: >").trim();
+}
+
+export function showStatistics(statistics = getStatistics()){
+    console.log("=====================");
+    console.log("     Estadisticas    ");
+    console.log("=====================");
+    console.log(`Total tareas: ${statistics.total}`);
+    if (statistics.total === 0){
+        console.log("No hay tareas para mostrar estadisticas...");
+    } else {
+        console.log("-------------------");
+        console.log("    Por Estado    ");
+        console.log("-------------------");
+        console.log(`Pendiente:   ${statistics.byStatus.pending.count} (${statistics.byStatus.pending.percentage.toFixed(2)} %)`);
+        console.log(`En Progreso: ${statistics.byStatus.in_progress.count}  (${statistics.byStatus.in_progress.percentage.toFixed(2)} %)`);
+        console.log(`Finalizadas: ${statistics.byStatus.done.count} (${statistics.byStatus.done.percentage.toFixed(2)} %)`);
+        console.log(`Canceladas:  ${statistics.byStatus.cancelled.count} (${statistics.byStatus.cancelled.percentage.toFixed(2)} %)`);
+        
+        console.log("-------------------");
+        console.log("  Por Dificultad   ");
+        console.log("-------------------");
+        console.log(`Facil:   ${statistics.byDifficulty.easy.count} (${statistics.byDifficulty.easy.percentage.toFixed(2)} %)`);
+        console.log(`Medio:   ${statistics.byDifficulty.medium.count} (${statistics.byDifficulty.medium.percentage.toFixed(2)} %)`);
+        console.log(`Dificil: ${statistics.byDifficulty.hard.count} (${statistics.byDifficulty.hard.percentage.toFixed(2)} %)`);
+        console.log("=====================");
+    }
 }

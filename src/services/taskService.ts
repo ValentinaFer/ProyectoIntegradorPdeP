@@ -1,9 +1,11 @@
+import { TaskDifficulty } from "../constants/TaskDifficulty.js";
+import { TaskStatus } from "../constants/TaskStatus.js";
 import { ValidationResult } from "../constants/ValidationResult.js";
 import { InvalidTaskDataError } from "../exceptions/InvalidTaskDataError.js";
 import { MultipleTaskErrors } from "../exceptions/MultipleTaskErrors.js";
 import { createTask, type Task, type TaskDraft } from "../model/Task.js";
 import { isValidDateString, isValidDifficulty, isValidStatus, validateDescription, validateTitle } from "../validations/TaskValidation.js";
-import { sortTasksByTitle } from "./TaskQueries.js";
+import { searchTasksByDifficulty, searchTasksByStatus, sortTasksByTitle } from "./TaskQueries.js";
 
 let tasks: Task[] = [];
 
@@ -90,4 +92,31 @@ export function deleteTask(taskId:string): Task | null{
         return null;
     }
     return tasks.splice(index,1)[0] ?? null;
+}
+
+export function getStatistics(){
+    const total = tasks.length;
+    const totalPending = searchTasksByStatus(tasks, TaskStatus.PENDING).length;
+    const totalInProgress = searchTasksByStatus(tasks, TaskStatus.IN_PROGRESS).length;
+    const totalDone = searchTasksByStatus(tasks, TaskStatus.DONE).length;
+    const totalCancelled = searchTasksByStatus(tasks, TaskStatus.CANCELLED).length;
+
+    const totalEasy = searchTasksByDifficulty(tasks, TaskDifficulty.EASY).length;
+    const totalMedium = searchTasksByDifficulty(tasks, TaskDifficulty.MEDIUM).length;
+    const totalHard = searchTasksByDifficulty(tasks, TaskDifficulty.HARD).length;
+
+    return {
+        total: total,
+        byStatus: {
+            pending:{ count:totalPending, percentage: total ? (totalPending/total*100) : 0},
+            in_progress:{ count: totalInProgress, percentage: total ? (totalInProgress/total*100) : 0},
+            done:{ count: totalDone, percentage: total ? (totalDone/total*100) : 0},
+            cancelled:{ count: totalCancelled, percentage: total ? (totalCancelled/total*100) : 0}
+        },
+        byDifficulty:{
+            easy:{ count: totalEasy, percentage: total ? (totalEasy/total*100) : 0},
+            medium:{ count: totalMedium, percentage: total ? (totalMedium/total*100) : 0},
+            hard:{ count: totalHard, percentage: total ? (totalHard/total*100) : 0}
+        }
+    }
 }

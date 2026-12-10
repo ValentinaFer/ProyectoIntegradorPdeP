@@ -4,14 +4,19 @@ export enum TaskDifficulty {
     HARD = 3
 }
 
-export function getDifficultyString(difficulty: TaskDifficulty){
+/**
+ * Displays the difficulty in stars emoji format, or ASCII format if told otherwise.
+ * @param difficulty - The Diffficulty to display.
+ * @param stars - True for displaying in stars format(default), false for ASCII characters instead.
+ */
+export function getDifficultyString(difficulty: TaskDifficulty, stars:boolean = true){
     switch (difficulty) {
         case TaskDifficulty.EASY:
-            return "Facil";
+            return stars?"⭐":"*";
         case TaskDifficulty.MEDIUM:
-            return "Medio";
+            return stars?"⭐⭐":"**";
         case TaskDifficulty.HARD:
-            return "Dificil";
+            return stars?"⭐⭐⭐":"***";
         default:
             return "Fuera de rango!"
     }

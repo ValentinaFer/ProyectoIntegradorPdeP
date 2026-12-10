@@ -75,7 +75,7 @@ export function editTask(taskChanges: TaskDraft, id: string): Task | null{
     if (task.difficulty !== taskChanges.difficulty){
         task.changeDifficulty(taskChanges.difficulty);
     }
-    if (task.dueDate??"".localeCompare(taskChanges.dueDate??"") !== 0){
+    if (task.dueDate !== taskChanges.dueDate){
         task.changeDueDate(taskChanges.dueDate);
     }
     return task;

@@ -4,7 +4,6 @@ import { getStatusString, TaskStatus } from "../constants/TaskStatus.js";
 import { getDifficultyString, TaskDifficulty } from "../constants/TaskDifficulty.js";
 import { isValidDay, isValidDifficulty, isValidMonth, isValidStatus, isValidYear, validateDescription, validateTitle } from "../validations/TaskValidation.js";
 import { ValidationResult } from "../constants/ValidationResult.js";
-import { getStatistics } from "../services/taskService.js";
 const prompt = PromptSync({ sigint: true });
 
 /**
@@ -256,7 +255,7 @@ function getNewDate(): string {
     const year = getYear();
     const month = getMonth();
     const day = getDay(year, month);
-    return `${year}-${month}-${day}`;
+    return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2,"0")}`;
 }
 
 /**
@@ -270,8 +269,8 @@ function getDay(year: number, month: number) {
     let input, day;
     while (true) {
         input = prompt("Ingrese el dia: >");
-        day = Number.parseInt(input);
-        if (Number.isNaN(day)) {
+        day = Number(input);
+        if (!Number.isInteger(day)) {
             showMessage("[UY!] Debe ingresar un dia valido.", "warning");
         } else if (!isValidDay(year, month, day)) {
             showMessage("[UY!] Debe ingresar un dia valido para el mes seleccionado.", "warning");
@@ -289,8 +288,8 @@ function getYear(): number {
     let input: string, year: number;
     while (true) {
         input = prompt("Ingrese el año: >");
-        year = Number.parseInt(input);
-        if (Number.isNaN(year)) {
+        year = Number(input);
+        if (!Number.isInteger(year)) {
             showMessage("[UY!] Debe ingresar un año valido.", "warning");
         } else if (!isValidYear(year)) {
             showMessage("[UY!] Debe ingresar un año valido mayor a 1900.", "warning");
@@ -308,8 +307,8 @@ function getMonth(): number {
     let input: string, month: number;
     while (true) {
         input = prompt("Ingrese el mes: >");
-        month = Number.parseInt(input);
-        if (Number.isNaN(month)) {
+        month = Number(input);
+        if (!Number.isInteger(month)) {
             showMessage("[UY!] Debe ingresar un mes valido.", "warning");
         } else if (!isValidMonth(month)) {
             showMessage("[UY!] Debe ingresar un mes valido entre 1 y 12(incluidos).", "warning");
@@ -441,7 +440,7 @@ export function getSortingCriteria(){
     return prompt("Seleccione una opcion: >").trim();
 }
 
-export function showStatistics(statistics = getStatistics()){
+export function showStatistics(statistics: {total:number, byStatus:{pending:{count:number, percentage:number}, in_progress:{count:number, percentage:number}, done:{count:number, percentage:number}, cancelled:{count:number, percentage:number}}, byDifficulty:{easy:{count:number, percentage:number}, medium:{count:number, percentage:number}, hard:{count:number, percentage:number}}}){
     console.log("=====================");
     console.log("     Estadisticas    ");
     console.log("=====================");

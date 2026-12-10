@@ -3,7 +3,7 @@ import { TaskStatus } from "../constants/TaskStatus.js";
 import { ValidationResult } from "../constants/ValidationResult.js";
 import { MultipleTaskErrors } from "../exceptions/MultipleTaskErrors.js";
 import { askDescription, askDifficulty, askFieldToModify, askNewDueDate, askStatus, askTitle, askTitleForSearching, confirmAction, getFilteringCriteria, getListingTasksMenuOption, getSortingCriteria, showAndSelectTask, showMainMenu, showMessage, showStatistics, showTask } from "../interface/TaskInterface.js";
-import type { Task, TaskDraft } from "../model/Task.js";
+import type { Task, TaskDisplayData, TaskDraft } from "../model/Task.js";
 import { getPendingOverDueTasks, searchTasksByDifficulty, searchTasksByStatus, searchTasksByTitle, sortTasksByCreationDate, sortTasksByDifficulty, sortTasksByDueDate, sortTasksByStatus, sortTasksByTitle } from "../services/TaskQueries.js";
 import { addNewTask, deleteTask, editTask, getAllTasks, getStatistics } from "../services/taskService.js";
 import { validateTitle } from "../validations/TaskValidation.js";
@@ -17,9 +17,8 @@ export function startApp() {
                 const taskDraft = collectTaskDraft();
                 if (taskDraft) {
                     try {
-                        if (addNewTask(taskDraft)) {
-                            showMessage("[Exito!]. La Nueva Tarea fue creada con exito!", "success");
-                        }
+                        addNewTask(taskDraft);
+                        showMessage("[Exito!]. La Nueva Tarea fue creada con exito!", "success");
                     } catch (exception) {
                         if (exception instanceof MultipleTaskErrors) {
                             showMessage("[UY!]. Ocurrio algo mientras se intentaba crear la tarea;", "error");
@@ -224,13 +223,17 @@ function searchAndSelectTaskByTitle(tasks: Task[]): Task | null {
  */
 function collectTaskDraft(task?: Task): TaskDraft | null {
     let option: string;
-    let taskDraft: TaskDraft;
-    if (!task) {
-        task = { description: "", status: TaskStatus.PENDING, difficulty: TaskDifficulty.EASY } as Task;
+    let taskDraft: TaskDraft = {title : "", description: "", dueDate: null, status: TaskStatus.PENDING, difficulty: TaskDifficulty.EASY};
+
+    if (task){
+        taskDraft = { title: task.title, description: task.description, status: task.status, difficulty: task.difficulty, dueDate: task.dueDate };
     }
-    taskDraft = { title: task.title, description: task.description, status: task.status, difficulty: task.difficulty, dueDate: task.dueDate };
     while (true) {
-        showTask({ ...taskDraft, id: task.id, creationDate: task.creationDate, lastEditedDate: task.lastEditedDate });
+        const taskDisplayData: TaskDisplayData = {
+            ...taskDraft,
+            ...(task && {id:task.id, creationDate: task.creationDate, lastEditedDate: task.lastEditedDate}) //uses short-circuit evaluation(it will produce the {} and spread it only if task evaluates to true(otherwise undefined ofc))
+        };
+        showTask(taskDisplayData);
         option = askFieldToModify();
         switch (option.toLowerCase()) {
             case "1":

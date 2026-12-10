@@ -40,7 +40,8 @@ export function searchTasksByDifficulty(tasks:Task[], query:TaskDifficulty): Tas
  * @returns a new List of Tasks overdue based on the passed date.
  */
 export function searchTasksbyOverDue(tasks:Task[], date:Date):Task[]{
-    return tasks.filter(task => new Date(task.dueDate??"") >= new Date(date.setHours(0,0,0,0)));
+    const dateString = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
+    return tasks.filter(task => task.dueDate != null && task.dueDate < dateString);
 }
 
 /**
@@ -70,7 +71,19 @@ export function sortTasksByTitle(tasks:Task[]):Task[]{
  * @returns a new array which the tasks sorted accordingly.
  */
 export function sortTasksByDueDate(tasks:Task[]):Task[]{
-    return [...tasks].sort((a,b) => new Date(a.dueDate??"").getTime() - new Date(b.dueDate??"").getTime());
+    return [...tasks].sort(compareDueDate);
+}
+
+function compareDueDate(a:Task,b:Task){
+    if (!a.dueDate && !b.dueDate){
+        return 0;
+    } else if (!a.dueDate && b.dueDate){
+        return 1;
+    } else if (a.dueDate && !b.dueDate){
+        return -1;
+    } else {
+        return new Date(a.dueDate!).getTime() - new Date(b.dueDate!).getTime();
+    }
 }
 
 /**

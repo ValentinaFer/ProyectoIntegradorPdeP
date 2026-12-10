@@ -4,8 +4,8 @@ import { ValidationResult } from "../constants/ValidationResult.js";
 import { MultipleTaskErrors } from "../exceptions/MultipleTaskErrors.js";
 import { askDescription, askDifficulty, askFieldToModify, askNewDueDate, askStatus, askTitle, askTitleForSearching, confirmAction, getFilteringCriteria, getListingTasksMenuOption, getSortingCriteria, showAndSelectTask, showMainMenu, showMessage, showTask } from "../interface/TaskInterface.js";
 import type { Task, TaskDraft } from "../model/Task.js";
-import { getPendingOverDueTasks, searchTasksByDifficulty, searchTasksbyOverDue, searchTasksByStatus, searchTasksByTitle, sortTasksByCreationDate, sortTasksByDifficulty, sortTasksByDueDate, sortTasksByStatus, sortTasksByTitle } from "../services/TaskQueries.js";
-import { addNewTask, deleteTask, editTask, getAllTasks } from "../services/TaskService.js";
+import { getPendingOverDueTasks, searchTasksByDifficulty, searchTasksByStatus, searchTasksByTitle, sortTasksByCreationDate, sortTasksByDifficulty, sortTasksByDueDate, sortTasksByStatus, sortTasksByTitle } from "../services/TaskQueries.js";
+import { addNewTask, deleteTask, editTask, getAllTasks } from "../services/taskService.js";
 import { validateTitle } from "../validations/TaskValidation.js";
 
 export function startApp() {

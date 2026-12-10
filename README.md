@@ -1,6 +1,6 @@
 # Sistema de administración de Tareas.
 
-Aplicación en JavaScript con TypeScript para administrar Tareas; incluyendo la opción de listado, ordenamiento y filtrado y búsqueda por titulo.
+Aplicación en JavaScript con TypeScript para administrar Tareas; creación, edición, lectura y eliminación física de tareas, incluyendo la opción de listado; ordenamiento y filtrado y búsqueda por título, y listado de estadisticas.
 
 Integrantes:
 Fernández Valentina Sofia.
